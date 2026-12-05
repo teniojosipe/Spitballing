@@ -15,6 +15,8 @@ capture (like fast breaks), so treat those as rough guesses for now.
 """
 import pandas as pd
 
+from .traits import efficiency_on_volume
+
 POSITION_GROUPS = {"Guards": "G", "Wings / forwards": "F", "Bigs": "C"}
 
 # Feature name -> what it means (shown in the app).
@@ -27,7 +29,7 @@ FEATURES = {
     "ast_to": "Assists per turnover",
     "care": "Few turnovers for how much they handle it",
     "points": "Points",
-    "efficiency": "True shooting % (scoring efficiency)",
+    "efficiency": "Efficient scoring on real volume",
     "fg_pct": "Field goal %",
     "three_volume": "Three-point attempts",
     "three_pct": "Three-point %",
@@ -119,6 +121,7 @@ def _features(g: pd.DataFrame) -> pd.DataFrame:
     Counting stats are per 36 minutes, so a bench player who blocks a ton of
     shots in 18 minutes still counts as a shot blocker.
     """
+    eff = efficiency_on_volume(g)  # per game, so volume counts
     g = g.copy()
     per36 = 36 / g["MIN"].clip(lower=1)
     for col in ["PTS", "REB", "OREB", "AST", "STL", "BLK", "TOV", "FGA", "FG3A", "FTA"]:
@@ -133,7 +136,7 @@ def _features(g: pd.DataFrame) -> pd.DataFrame:
     f["ast_to"] = _pct(g["AST"] / g["TOV"].clip(lower=0.5))
     f["care"] = 100 - _pct(g["TOV"] / usage.clip(lower=1))
     f["points"] = _pct(g["PTS"])
-    f["efficiency"] = _pct(g["PTS"] / (2 * (g["FGA"] + 0.44 * g["FTA"])))
+    f["efficiency"] = _pct(eff)
     f["fg_pct"] = _pct(g["FG_PCT"])
     f["three_volume"] = _pct(g["FG3A"])
     f["three_pct"] = _pct(g["FG3_PCT"].where(g["FG3A"] >= 1.5, 0))

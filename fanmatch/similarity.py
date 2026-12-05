@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 from .matching import highlight_url
-from .traits import MIN_GAMES, MIN_MINUTES
+from .traits import MIN_GAMES, MIN_MINUTES, efficiency_on_volume
 
 # Feature -> (label, weight). Bigger weight = matters more for similarity.
 SIM_FEATURES = {
@@ -56,7 +56,10 @@ def season_profiles(raw: pd.DataFrame) -> pd.DataFrame:
     df["_oreb"] = df["OREB"] * per36
     df["_dreb"] = (df["REB"] - df["OREB"]) * per36
     df["_stl"], df["_blk"] = df["STL"] * per36, df["BLK"] * per36
-    df["_ts"] = df["PTS"] / (2 * (df["FGA"] + 0.44 * df["FTA"])).clip(lower=0.1)
+    # Volume-adjusted efficiency, compared with that season's league average.
+    df["_ts"] = 0.0
+    for _, season_rows in df.groupby("SEASON"):
+        df.loc[season_rows.index, "_ts"] = efficiency_on_volume(season_rows)
     df["_fg3_pct"] = df["FG3_PCT"].where(df["FG3A"] >= 1.5, 0)
 
     by_season = df.groupby("SEASON")

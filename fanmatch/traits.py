@@ -14,7 +14,7 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 TRAITS = {
     "Scoring": "Puts up a lot of points",
     "Three-point shooting": "Shoots lots of threes and makes them",
-    "Efficiency": "Scores without wasting shots",
+    "Efficiency": "Scores efficiently on real volume (points added over an average shooter)",
     "Getting to the rim": "Attacks the basket and draws fouls",
     "Playmaking": "Creates shots for teammates",
     "Ball security": "Rarely turns it over for how much they handle it",
@@ -108,6 +108,27 @@ def pick_pool(df: pd.DataFrame, view: str, season: str | None = None) -> pd.Data
     return add_traits(multi_season_averages(df), min_games=min_games)
 
 
+def efficiency_on_volume(df: pd.DataFrame) -> pd.Series:
+    """Volume-adjusted efficiency: extra points per game a player scores
+    compared with an average shooter taking the same number of shots.
+
+    (player TS% - average TS%) x scoring attempts per game.
+    A star who shoots 62% on 22 shots a game adds a lot; a backup big who
+    shoots 70% on 5 dunks a game adds a little. That's then blended with shot
+    volume, so efficiency only ranks high if it comes with real volume.
+    Returns a 0-1 score (higher = better).
+    """
+    attempts = df["FGA"] + 0.44 * df["FTA"]
+    ts = df["PTS"] / (2 * attempts.clip(lower=0.1))
+    league_ts = df["PTS"].sum() / (2 * attempts.sum())  # average of this pool
+    added = (ts - league_ts) * 2 * attempts
+    # Blend in shot volume so low-usage finishers don't top the list.
+    # Raise VOLUME_WEIGHT to favor stars even more, lower it to favor pure efficiency.
+    VOLUME_WEIGHT = 0.4
+    score = (1 - VOLUME_WEIGHT) * added.rank(pct=True) + VOLUME_WEIGHT * attempts.rank(pct=True)
+    return score
+
+
 def _pct(series: pd.Series) -> pd.Series:
     """Percentile rank on a 0-100 scale."""
     return (series.rank(pct=True) * 100).round(0)
@@ -118,14 +139,13 @@ def add_traits(df: pd.DataFrame, min_games: int = MIN_GAMES) -> pd.DataFrame:
     df = df[(df["GP"] >= min_games) & (df["MIN"] >= MIN_MINUTES)].copy()
     df = df.reset_index(drop=True)
 
-    true_shooting = df["PTS"] / (2 * (df["FGA"] + 0.44 * df["FTA"]))
     # Only count 3P% for players who actually shoot threes.
     three_pct = df["FG3_PCT"].where(df["FG3A"] >= 2, 0)
     ast_to = df["AST"] / df["TOV"].clip(lower=0.5)
 
     df["Scoring"] = _pct(df["PTS"])
     df["Three-point shooting"] = _pct(_pct(df["FG3A"]) + _pct(three_pct))
-    df["Efficiency"] = _pct(true_shooting)
+    df["Efficiency"] = _pct(efficiency_on_volume(df))
     df["Getting to the rim"] = _pct(df["FTA"])
     df["Playmaking"] = _pct(df["AST"])
     df["Ball security"] = _pct(ast_to)

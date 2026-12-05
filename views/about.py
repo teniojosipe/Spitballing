@@ -12,6 +12,13 @@ at it than 90% of players in the pool you picked. Colors run from blue (low) to 
 
 """ + "\n".join(f"- **{t}**: {d}" for t, d in TRAITS.items()) + """
 
+### Efficiency
+Efficiency rewards scoring efficiently *on real volume*. It starts from points added over an
+average shooter taking the same shots (true shooting % minus league average, times shot
+attempts), then blends in shot volume (40%), so a backup big shooting 70% on five dunks a game
+doesn't outrank a star shooting 62% on twenty shots. Change `VOLUME_WEIGHT` in
+`fanmatch/traits.py` to tune it.
+
 ### The quiz
 Your answers decide how much each trait matters to you. Your match score mixes how well a
 player's game fits those traits (65%), whether they're a star or a hidden gem (20%), and

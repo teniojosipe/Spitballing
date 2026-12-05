@@ -124,3 +124,10 @@ def test_rim_protector_bigs_block_shots():
     top = arch.top_for_archetype(scored, "Bigs", "Rim protector", 3)
     bigs = scored[scored["GROUP"] == "Bigs"]
     assert top["BLK"].mean() > bigs["BLK"].mean()
+
+
+def test_efficiency_needs_volume():
+    # Low-volume finishers shouldn't outrank high-volume efficient stars.
+    eff = df.set_index("PLAYER_NAME")["Efficiency"]
+    assert eff["Nikola Jokic"] > eff["Dereck Lively II"]
+    assert eff["Shai Gilgeous-Alexander"] > eff["Jarrett Allen"]
