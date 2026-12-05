@@ -5,7 +5,8 @@ Run with:  streamlit run app.py
 import streamlit as st
 
 from fanmatch import matching as m
-from fanmatch.traits import CAREER, TRAITS, load_players, pick_pool, season_choices
+from fanmatch.traits import (CAREER, ONE_SEASON, THREE_YEAR, TRAITS, VIEWS, last_n_seasons,
+                             load_players, pick_pool, season_choices)
 
 st.set_page_config(page_title="Fan Match: Basketball", page_icon="🏀", layout="wide")
 
@@ -16,9 +17,9 @@ def get_raw():
 
 
 @st.cache_data
-def get_pool(choice):
+def get_pool(view, season):
     raw, _ = get_raw()
-    return pick_pool(raw, choice)
+    return pick_pool(raw, view, season)
 
 
 raw, source = get_raw()
@@ -26,12 +27,26 @@ COLS = {"PLAYER_NAME": "Player", "TEAM_ABBREVIATION": "Team", "POSITION": "Pos",
 link = st.column_config.LinkColumn("Highlights", display_text="Watch ▶")
 
 st.title("🏀 Fan Match: Basketball")
-choice = st.selectbox(
-    "Which players should we match you with?", season_choices(raw),
-    help="Pick one season, or compare everyone's career averages across every season you downloaded.",
-)
-df = get_pool(choice)
-era = "career averages" if choice == CAREER else f"the {choice} season"
+view_col, season_col = st.columns([2, 1])
+with view_col:
+    view = st.radio(
+        "Which numbers should we use?", VIEWS, horizontal=True,
+        help="3-year average smooths out one hot or injury-shortened season. "
+             "Career compares everyone across every season you downloaded.",
+    )
+season = None
+if view != CAREER:
+    with season_col:
+        season = st.selectbox("Season" if view == ONE_SEASON else "Ending with season",
+                              season_choices(raw))
+df = get_pool(view, season)
+if view == CAREER:
+    era = "career averages"
+elif view == ONE_SEASON:
+    era = f"the {season} season"
+else:
+    window = last_n_seasons(raw, season)
+    era = f"averages over {', '.join(sorted(window))}"
 st.caption(f"Matching against {len(df)} players from {era}. Data: {source}.")
 
 quiz_tab, similar_tab, starter_tab, about_tab = st.tabs(
@@ -114,8 +129,10 @@ with about_tab:
         "hometown team gets a small bonus.\n\n"
         "**Players like...** compares the *shape* of players' games, so a role-player "
         "version of a superstar can still show up as similar.\n\n"
-        "**Seasons vs. career:** traits are always compared against the players in the "
-        "pool you picked at the top. In career mode, players from different eras are "
+        "**3-year average, single season or career:** traits are always compared against "
+        "the players in the pool you picked at the top. The 3-year average combines each "
+        "player's last 3 seasons, weighted by games played, and needs 82+ games in total. "
+        "In career mode, players from different eras are "
         "compared directly, so older players can look like weaker shooters simply "
         "because teams took fewer threes back then. Career mode only includes players "
         "with 150+ games."

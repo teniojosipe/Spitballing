@@ -28,7 +28,14 @@ MIN_GAMES = 20
 MIN_MINUTES = 15.0
 
 
-CAREER = "Career averages (every season)"
+# The three ways to look at players. The 3-year average smooths out one
+# lucky or injury-shortened season, so it's the default.
+THREE_YEAR = "3-year average"
+ONE_SEASON = "Single season"
+CAREER = "Career averages"
+VIEWS = [THREE_YEAR, ONE_SEASON, CAREER]
+
+THREE_YEAR_MIN_GAMES = 82  # a full season's worth of games across the 3 years
 CAREER_MIN_GAMES = 150
 
 # Per-game stats that get averaged across seasons for career numbers.
@@ -47,13 +54,16 @@ def load_players() -> tuple[pd.DataFrame, str]:
 
 
 def season_choices(df: pd.DataFrame) -> list[str]:
-    """Newest season first, then the career option."""
-    return sorted(df["SEASON"].unique(), reverse=True) + [CAREER]
+    """Every season in the data, newest first."""
+    return sorted(df["SEASON"].unique(), reverse=True)
 
 
-def career_averages(df: pd.DataFrame) -> pd.DataFrame:
-    """One row per player: per-game stats averaged over their whole career,
-    weighted by games played. Team and position come from their latest season."""
+def multi_season_averages(df: pd.DataFrame) -> pd.DataFrame:
+    """One row per player: per-game stats averaged over all the seasons in df.
+
+    Seasons are weighted by games played, so a 20-game injury season counts
+    much less than an 80-game one. Team and position come from the latest season.
+    """
     key = "PLAYER_ID" if "PLAYER_ID" in df else "PLAYER_NAME"
     df = df.sort_values("SEASON").copy()
     df["_made3"] = df["FG3_PCT"] * df["FG3A"] * df["GP"]
@@ -71,14 +81,29 @@ def career_averages(df: pd.DataFrame) -> pd.DataFrame:
     return out.reset_index(drop=key == "PLAYER_NAME")
 
 
-def pick_pool(df: pd.DataFrame, choice: str) -> pd.DataFrame:
-    """The players to match against: one season, or everyone's career averages."""
-    if choice == CAREER:
+def last_n_seasons(df: pd.DataFrame, end_season: str, n: int = 3) -> list[str]:
+    """The n seasons up to and including end_season (fewer if not downloaded)."""
+    return [s for s in season_choices(df) if s <= end_season][:n]
+
+
+def pick_pool(df: pd.DataFrame, view: str, season: str | None = None) -> pd.DataFrame:
+    """The players to match against.
+
+    view: THREE_YEAR (3 seasons ending at `season`), ONE_SEASON or CAREER.
+    """
+    if view == ONE_SEASON:
+        return add_traits(df[df["SEASON"] == season])
+
+    if view == THREE_YEAR:
+        window = last_n_seasons(df, season)
+        # Only players who played in the chosen season, so retired players drop off.
+        active = df.loc[df["SEASON"] == season, "PLAYER_NAME"]
+        df = df[df["SEASON"].isin(window) & df["PLAYER_NAME"].isin(active)]
+        min_games = THREE_YEAR_MIN_GAMES if len(window) == 3 else MIN_GAMES
+    else:
         # With only a season or two downloaded, nobody has 150 games yet.
-        enough_history = df["SEASON"].nunique() > 2
-        return add_traits(career_averages(df),
-                          min_games=CAREER_MIN_GAMES if enough_history else MIN_GAMES)
-    return add_traits(df[df["SEASON"] == choice])
+        min_games = CAREER_MIN_GAMES if df["SEASON"].nunique() > 2 else MIN_GAMES
+    return add_traits(multi_season_averages(df), min_games=min_games)
 
 
 def _pct(series: pd.Series) -> pd.Series:

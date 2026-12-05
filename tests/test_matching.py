@@ -1,10 +1,11 @@
 from fanmatch import matching as m
 import pandas as pd
 
-from fanmatch.traits import CAREER, TRAITS, career_averages, load_players, pick_pool, season_choices
+from fanmatch.traits import (CAREER, ONE_SEASON, THREE_YEAR, TRAITS, load_players,
+                             multi_season_averages, pick_pool, season_choices)
 
 raw, _ = load_players()
-df = pick_pool(raw, season_choices(raw)[0])
+df = pick_pool(raw, ONE_SEASON, season_choices(raw)[0])
 
 
 def test_traits_are_percentiles():
@@ -39,7 +40,7 @@ def test_career_averages_weight_by_games():
         "AST": [1, 1], "STL": [1, 1], "BLK": [0, 0], "TOV": [1, 1], "FGA": [10, 10],
         "FG_PCT": [.5, .5], "FG3A": [2, 4], "FG3_PCT": [.5, .25], "FTA": [1, 1], "FT_PCT": [.8, .8],
     })
-    c = career_averages(two_seasons).iloc[0]
+    c = multi_season_averages(two_seasons).iloc[0]
     assert c["GP"] == 40
     assert c["PTS"] == (10 * 10 + 20 * 30) / 40
     assert c["TEAM_ABBREVIATION"] == "Y"
@@ -48,6 +49,33 @@ def test_career_averages_weight_by_games():
     assert abs(c["FG3_PCT"] - 40 / 140) < 1e-9
 
 
-def test_career_mode_runs():
-    pool = pick_pool(raw, CAREER)
-    assert not pool.empty
+def test_career_and_three_year_run_on_sample():
+    assert not pick_pool(raw, CAREER).empty
+    assert not pick_pool(raw, THREE_YEAR, season_choices(raw)[0]).empty
+
+
+def _fake_history():
+    """The sample data copied into 5 seasons, with points rising each season."""
+    frames = []
+    for i, season in enumerate(["2020-21", "2021-22", "2022-23", "2023-24", "2024-25"]):
+        x = raw.copy()
+        x["SEASON"], x["PTS"] = season, i + 1.0
+        frames.append(x)
+    return pd.concat(frames, ignore_index=True)
+
+
+def test_three_year_uses_only_last_three_seasons():
+    hist = _fake_history()
+    pool = pick_pool(hist, THREE_YEAR, "2023-24")
+    # 2021-22, 2022-23, 2023-24 -> points 2, 3, 4 with equal games -> average 3
+    assert (pool["PTS"].round(6) == 3).all()
+    assert (pool["SEASON"] == "2021-2024").all()
+    assert (pool["GP"] >= 82).all()
+
+
+def test_three_year_drops_players_not_in_end_season():
+    hist = _fake_history()
+    retired = hist["PLAYER_NAME"].iloc[0]
+    hist = hist[~((hist["PLAYER_NAME"] == retired) & (hist["SEASON"] == "2024-25"))]
+    pool = pick_pool(hist, THREE_YEAR, "2024-25")
+    assert retired not in pool["PLAYER_NAME"].values

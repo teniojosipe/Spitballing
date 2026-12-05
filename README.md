@@ -55,8 +55,14 @@ python data/fetch_stats.py --all --refresh            # re-download everything
 
 The result is saved to `data/players.csv`, and the app uses it automatically
 the next time you start it (`streamlit run app.py`). At the top of the app,
-pick a single season, or **Career averages** to compare everyone across every
-season you downloaded (players need 150+ games to show up there).
+choose which numbers to use:
+
+- **3-year average** (the default): each player's last 3 seasons ending with
+  the season you pick, weighted by games played, so one hot or
+  injury-shortened year doesn't skew things. Players need 82+ games across
+  those 3 seasons, and must have played in the season you picked.
+- **Single season**: just one season.
+- **Career averages**: everyone across every season you downloaded (150+ games).
 
 1996-97 is as far back as NBA.com's season stats go. NBA.com sometimes blocks
 requests from cloud servers, so run this on your own computer.
