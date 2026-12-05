@@ -10,6 +10,10 @@ This first version is **basketball only**. Soccer and the NFL come next.
 - **Take the quiz**: 6 questions (hometown team, what excites you, how you
   play, your height, offense vs. defense, superstars vs. hidden gems). You get
   your top 10 player matches, why each one matched, and a YouTube highlights link.
+- **Browse by archetype**: pick guards, wings/forwards or bigs, then a role
+  (primary ball handler, stretch big, rim protector...) and see who fits it
+  best. The quiz and "Players like..." results also show each player's
+  best-fit archetype. Tweak the definitions in `fanmatch/archetypes.py`.
 - **Players like...**: pick a favorite player and see the 10 most similar
   players, based on the shape of their game.
 - **Not sure? Start here**: the best player at each part of the game, so you

@@ -67,17 +67,19 @@ def multi_season_averages(df: pd.DataFrame) -> pd.DataFrame:
     key = "PLAYER_ID" if "PLAYER_ID" in df else "PLAYER_NAME"
     df = df.sort_values("SEASON").copy()
     df["_made3"] = df["FG3_PCT"] * df["FG3A"] * df["GP"]
+    df["_made"] = df["FG_PCT"] * df["FGA"] * df["GP"]
     for col in PER_GAME:
         df[col] = df[col] * df["GP"]  # per-game -> season totals
 
     g = df.groupby(key)
-    out = g[PER_GAME + ["GP", "_made3"]].sum()
+    out = g[PER_GAME + ["GP", "_made3", "_made"]].sum()
     for col in PER_GAME:
         out[col] = out[col] / out["GP"]  # totals -> career per-game
     out["FG3_PCT"] = (out["_made3"] / (out["FG3A"] * out["GP"])).fillna(0)
+    out["FG_PCT"] = (out["_made"] / (out["FGA"] * out["GP"])).fillna(0)
     last = g[["PLAYER_NAME", "TEAM_ABBREVIATION", "POSITION", "AGE"]].last()
     years = g["SEASON"].agg(lambda s: f"{s.iloc[0][:4]}-{int(s.iloc[-1][:4]) + 1}")
-    out = out.drop(columns="_made3").join(last).assign(SEASON=years)
+    out = out.drop(columns=["_made3", "_made"]).join(last).assign(SEASON=years)
     return out.reset_index(drop=key == "PLAYER_NAME")
 
 

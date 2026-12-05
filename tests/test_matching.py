@@ -79,3 +79,29 @@ def test_three_year_drops_players_not_in_end_season():
     hist = hist[~((hist["PLAYER_NAME"] == retired) & (hist["SEASON"] == "2024-25"))]
     pool = pick_pool(hist, THREE_YEAR, "2024-25")
     assert retired not in pool["PLAYER_NAME"].values
+
+
+def test_every_player_gets_an_archetype_from_their_group():
+    from fanmatch import archetypes as arch
+    scored = arch.score_archetypes(df)
+    assert scored["Archetype"].notna().all()
+    # Multi-season views must work too
+    for pool in (pick_pool(_fake_history(), THREE_YEAR, "2024-25"), pick_pool(raw, CAREER)):
+        assert arch.score_archetypes(pool)["Archetype"].notna().all()
+    for _, row in scored.iterrows():
+        assert row["Archetype"] in arch.ARCHETYPES[row["GROUP"]]
+
+
+def test_archetype_recipes_use_known_features():
+    from fanmatch import archetypes as arch
+    for group in arch.ARCHETYPES.values():
+        for a in group.values():
+            assert set(a["recipe"]) <= set(arch.FEATURES)
+
+
+def test_rim_protector_bigs_block_shots():
+    from fanmatch import archetypes as arch
+    scored = arch.score_archetypes(df)
+    top = arch.top_for_archetype(scored, "Bigs", "Rim protector", 3)
+    bigs = scored[scored["GROUP"] == "Bigs"]
+    assert top["BLK"].mean() > bigs["BLK"].mean()

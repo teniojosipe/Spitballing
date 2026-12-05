@@ -4,6 +4,7 @@ Run with:  streamlit run app.py
 """
 import streamlit as st
 
+from fanmatch import archetypes as arch
 from fanmatch import matching as m
 from fanmatch.traits import (CAREER, ONE_SEASON, THREE_YEAR, TRAITS, VIEWS, last_n_seasons,
                              load_players, pick_pool, season_choices)
@@ -19,7 +20,7 @@ def get_raw():
 @st.cache_data
 def get_pool(view, season):
     raw, _ = get_raw()
-    return pick_pool(raw, view, season)
+    return arch.score_archetypes(pick_pool(raw, view, season))
 
 
 raw, source = get_raw()
@@ -49,8 +50,8 @@ else:
     era = f"averages over {', '.join(sorted(window))}"
 st.caption(f"Matching against {len(df)} players from {era}. Data: {source}.")
 
-quiz_tab, similar_tab, starter_tab, about_tab = st.tabs(
-    ["Take the quiz", "Players like...", "Not sure? Start here", "How it works"]
+quiz_tab, arch_tab, similar_tab, starter_tab, about_tab = st.tabs(
+    ["Take the quiz", "Browse by archetype", "Players like...", "Not sure? Start here", "How it works"]
 )
 
 # ---------------------------------------------------------------- Quiz
@@ -81,7 +82,7 @@ with quiz_tab:
 
     st.subheader("Your top 10 players to watch")
     st.dataframe(
-        results[["PLAYER_NAME", "TEAM_ABBREVIATION", "POSITION", "SEASON", "Match", "Why", "Highlights"]]
+        results[["PLAYER_NAME", "TEAM_ABBREVIATION", "POSITION", "Archetype", "SEASON", "Match", "Why", "Highlights"]]
         .rename(columns=COLS),
         column_config={"Highlights": link,
                        "Match": st.column_config.ProgressColumn("Match", min_value=0, max_value=100, format="%d")},
@@ -89,6 +90,37 @@ with quiz_tab:
     )
     with st.expander("What the quiz thinks you like"):
         st.bar_chart(weights, horizontal=True)
+
+# ---------------------------------------------------------------- Archetypes
+with arch_tab:
+    st.subheader("Find players by the role they play")
+    a1, a2 = st.columns([1, 2])
+    with a1:
+        group = st.radio("Position", list(arch.ARCHETYPES))
+    with a2:
+        archetype = st.selectbox("Archetype", list(arch.ARCHETYPES[group]))
+        info = arch.ARCHETYPES[group][archetype]
+        st.markdown(f"**{archetype}:** {info['desc']}")
+        st.caption("Measured by: " + ", ".join(
+            arch.FEATURES[k].lower() for k in sorted(info["recipe"], key=info["recipe"].get, reverse=True)
+        ) + (". ⚠️ Rough guess: the box score doesn't capture this well yet." if info.get("approx") else "."))
+    top = arch.top_for_archetype(df, group, archetype)
+    if top.empty:
+        st.info("No players in this position group for the numbers you picked.")
+    else:
+        top["Best fit"] = top["Archetype"]
+        top["Highlights"] = top["PLAYER_NAME"].map(m.highlight_url)
+        st.dataframe(
+            top[["PLAYER_NAME", "TEAM_ABBREVIATION", "SEASON", "Fit", "Best fit", "Highlights"]]
+            .rename(columns=COLS),
+            column_config={"Highlights": link,
+                           "Fit": st.column_config.ProgressColumn("Fit", min_value=0, max_value=100, format="%d"),
+                           "Best fit": st.column_config.TextColumn(
+                               "Their best-fit archetype", help="The archetype this player scores highest on overall.")},
+            hide_index=True, use_container_width=True,
+        )
+        st.caption(f"Fit is a 0-100 score built from percentile ranks among {group.lower()} "
+                   f"only, so it shows how well they fit this role compared with other {group.lower()}.")
 
 # ---------------------------------------------------------------- Similar
 with similar_tab:
@@ -99,7 +131,7 @@ with similar_tab:
     c1, c2 = st.columns([2, 1])
     with c1:
         st.dataframe(
-            sim[["PLAYER_NAME", "TEAM_ABBREVIATION", "POSITION", "SEASON", "Similarity", "Highlights"]]
+            sim[["PLAYER_NAME", "TEAM_ABBREVIATION", "POSITION", "Archetype", "SEASON", "Similarity", "Highlights"]]
             .rename(columns=COLS),
             column_config={"Highlights": link}, hide_index=True, use_container_width=True,
         )
@@ -129,6 +161,11 @@ with about_tab:
         "hometown team gets a small bonus.\n\n"
         "**Players like...** compares the *shape* of players' games, so a role-player "
         "version of a superstar can still show up as similar.\n\n"
+        "**Archetypes** come from `fanmatch/archetypes.py`. Each one is a recipe of stats "
+        "per 36 minutes, compared only against players at the same position (guards, "
+        "wings/forwards, bigs). A player's archetype tag is the one they fit best. Ones "
+        "marked as a rough guess (transition, switchability) aren't really visible in "
+        "box-score stats.\n\n"
         "**3-year average, single season or career:** traits are always compared against "
         "the players in the pool you picked at the top. The 3-year average combines each "
         "player's last 3 seasons, weighted by games played, and needs 82+ games in total. "
