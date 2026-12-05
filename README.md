@@ -7,47 +7,78 @@ This first version is **basketball only**. Soccer and the NFL come next.
 
 ## What it does
 
-A dark, stats-site style app with a page for each tool (use the nav bar at the top):
+A website in the style of the Meadow Journal template: a frosted board
+floating over a basketball court, periwinkle panels, olive and bark cards,
+pill navigation and the Outfit font. Pages:
 
-- **Home**: what the site does, links to every tool, and the top scorers.
+- **Home**: hello panel with a live clock, a player spotlight, tool cards and top scorers.
 - **Quiz**: 6 questions (hometown team, what excites you, how you play, your
-  height, offense vs. defense, superstars vs. hidden gems). Get your top 10
-  matches and why each one matched.
+  height, offense vs. defense, superstars vs. hidden gems). Your top 10
+  update as you answer.
 - **Archetypes**: pick guards, wings/forwards or bigs, then a role (primary
   ball handler, stretch big, rim protector...) and see who fits it best.
-- **Similar players**: pick a favorite and find the players who played most like
-  them, across every season since 1996-97 or just today's players, with the
-  season that matched best and where they differ most.
-- **Players**: a profile for every player with percentile trait bars,
-  archetype fits, similar players and a highlights link.
+- **Similar**: pick a favorite and find who played most like them, across every
+  season since 1996-97 or just today's players.
+- **Players**: a profile for every player with percentile bars, archetype fits,
+  similar players and highlights.
 - **Start here**: the best player at each part of the game, for brand-new fans.
 - **How it works**: what all the numbers mean.
 
-Click any row in any table to open that player's profile. The **Data** button
-at the top right switches between 3-year averages, a single season, and career.
+Click any player's name to open their profile. The **data** button in the top
+bar switches between 3-year averages, a single season, and career.
 
-### Where things live
+### How it's built
 
-- `app.py`: the shared parts (theme, nav bar, data picker), then runs the page you're on.
-- `views/`: one file per page.
-- `fanmatch/ui.py`: colors, cards, percentile bars and the player table.
-- `fanmatch/traits.py`, `fanmatch/matching.py`, `fanmatch/archetypes.py`, `fanmatch/similarity.py`: the stats logic.
-- `.streamlit/config.toml`: the dark theme colors.
+- `fanmatch/`: the Python stats logic (traits, quiz matching, archetypes, similarity).
+- `api.py`: a small Python web server (FastAPI) that answers the website's
+  questions using `fanmatch/`, and also serves the built website.
+- `web/`: the website itself (React + TypeScript). Pages are in `web/src/pages/`,
+  shared pieces in `web/src/components/`, all the styling in `web/src/styles.css`,
+  and the colors in `web/src/theme.ts`.
 
 ## Run it on your computer
 
-You need Python 3.10 or newer. In a terminal:
+You need **Python 3.10+** and **Node.js 20+** (download Node from https://nodejs.org).
+
+First time only, in a terminal from the `Spitballing` folder:
 
 ```bash
-git clone https://github.com/teniojosipe/Spitballing.git
-cd Spitballing
 python -m venv .venv
 source .venv/bin/activate        # on Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-streamlit run app.py
+cd web
+npm install
+npm run build
+cd ..
 ```
 
-Your browser opens at http://localhost:8501.
+Then, every time:
+
+```bash
+source .venv/bin/activate        # on Windows: .venv\Scripts\activate
+uvicorn api:app
+```
+
+Open http://localhost:8000.
+
+After you change anything in `web/`, run `npm run build` in `web/` again.
+
+### Editing the website with live reload
+
+If you're changing the website a lot, run two terminals instead:
+
+```bash
+uvicorn api:app --reload          # terminal 1, from the Spitballing folder
+cd web && npm run dev             # terminal 2
+```
+
+and open http://localhost:5173. Changes show up as soon as you save.
+
+### Changing the look
+
+- Colors: `web/src/theme.ts` (and the matching variables at the top of `web/src/styles.css`).
+- Background: set `BACKDROP_IMAGE` in `web/src/theme.ts` to a photo URL to use
+  a photo instead of the drawn court.
 
 ## Use real NBA stats (every season since 1996-97)
 
@@ -73,8 +104,8 @@ python data/fetch_stats.py --all --refresh            # re-download everything
 ```
 
 The result is saved to `data/players.csv`, and the app uses it automatically
-the next time you start it (`streamlit run app.py`). At the top of the app,
-choose which numbers to use:
+the next time you start it (`uvicorn api:app`). With the **data** button at
+the top of the site, choose which numbers to use:
 
 - **3-year average** (the default): each player's last 3 seasons ending with
   the season you pick, weighted by games played, so one hot or
@@ -114,4 +145,9 @@ pytest
 - Must-watch classic games and big moments.
 - Better traits from tracking data (drives, pace, defensive matchups).
 - Soccer (FBref / StatsBomb open data) and NFL (nflverse) versions.
-- Move from Streamlit to a real website once the matches feel right.
+
+## Credits
+
+The look is adapted from the
+[Meadow Journal template](https://kedhar-components.pages.dev/#meadow-journal-template)
+by Kedhareswer Naidu (MIT license).
