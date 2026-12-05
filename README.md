@@ -15,7 +15,9 @@ A dark, stats-site style app with a page for each tool (use the nav bar at the t
   matches and why each one matched.
 - **Archetypes**: pick guards, wings/forwards or bigs, then a role (primary
   ball handler, stretch big, rim protector...) and see who fits it best.
-- **Similar players**: pick a favorite and find players whose game looks like theirs.
+- **Similar players**: pick a favorite and find the players who played most like
+  them, across every season since 1996-97 or just today's players, with the
+  season that matched best and where they differ most.
 - **Players**: a profile for every player with percentile trait bars,
   archetype fits, similar players and a highlights link.
 - **Start here**: the best player at each part of the game, for brand-new fans.
@@ -29,7 +31,7 @@ at the top right switches between 3-year averages, a single season, and career.
 - `app.py`: the shared parts (theme, nav bar, data picker), then runs the page you're on.
 - `views/`: one file per page.
 - `fanmatch/ui.py`: colors, cards, percentile bars and the player table.
-- `fanmatch/traits.py`, `fanmatch/matching.py`, `fanmatch/archetypes.py`: the stats logic.
+- `fanmatch/traits.py`, `fanmatch/matching.py`, `fanmatch/archetypes.py`, `fanmatch/similarity.py`: the stats logic.
 - `.streamlit/config.toml`: the dark theme colors.
 
 ## Run it on your computer

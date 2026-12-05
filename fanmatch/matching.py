@@ -95,24 +95,6 @@ def why(row, weights, n=3):
     return ", ".join(f"{t} {int(row[t])}" for t in best)
 
 
-def similar_players(df, player_name, top_n=10):
-    """Players whose trait profile looks most like the chosen player's.
-
-    Uses cosine similarity on z-scored traits, so it compares *shape* of the
-    game (shooter vs. big vs. playmaker), not just how good someone is.
-    """
-    X = df[TRAIT_NAMES].to_numpy(dtype=float)
-    X = (X - X.mean(axis=0)) / X.std(axis=0)
-    idx = df.index[df["PLAYER_NAME"] == player_name][0]
-    target = X[idx]
-    sims = X @ target / (np.linalg.norm(X, axis=1) * np.linalg.norm(target) + 1e-9)
-    out = df.assign(Similarity=(sims * 100).round(0))
-    out = out[out["PLAYER_NAME"] != player_name]
-    out = out.sort_values("Similarity", ascending=False).head(top_n).copy()
-    out["Highlights"] = out["PLAYER_NAME"].map(highlight_url)
-    return out
-
-
 def starter_pack(df):
     """For people who don't know what they like yet: the top player at each trait."""
     rows = []

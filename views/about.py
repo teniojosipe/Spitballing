@@ -24,8 +24,13 @@ stand out most compared with other players at their position. Ones marked as a r
 box-score stats. All the recipes are in `fanmatch/archetypes.py`.
 
 ### Similar players
-Compares the *shape* of players' games, so a role-player version of a superstar can still
-show up as similar.
+Compares the player you pick with every player-season since 1996-97 (or just today's
+players). Each stat is turned into a percentile *within its own season* and per 36 minutes,
+so eras are compared fairly. Shot blocking, position/size and three-point volume count the
+most. The score is 100 minus twice the average gap in percentile points: 90+ means near
+twins (rare), 80+ clearly similar, 60-80 some overlap. Each player shows up once, with the
+season that matched best, and the **Difference** column says where they differ most. The
+weights are in `fanmatch/similarity.py`.
 
 ### 3-year average, single season or career
 The 3-year average combines each player's last 3 seasons, weighted by games played, and needs

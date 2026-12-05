@@ -85,7 +85,8 @@ def player_table(df, columns, key, score_cols=(), color_cols=()):
     color_cols: 0-100 numbers colored blue (low) to red (high).
     """
     out = df[columns].copy()
-    out["Highlights"] = df["PLAYER_NAME"].map(m.highlight_url)
+    out["Highlights"] = (df["Highlights"] if "Highlights" in df
+                         else df["PLAYER_NAME"].map(m.highlight_url))
     out = out.rename(columns=COLS).reset_index(drop=True)
     styled = out.style.format(precision=0)
     for c in color_cols:
