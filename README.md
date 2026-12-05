@@ -30,20 +30,36 @@ streamlit run app.py
 
 Your browser opens at http://localhost:8501.
 
-## Use real, up-to-date stats
+## Use real NBA stats (every season since 1996-97)
 
 The app ships with `data/players_sample.csv`: 80 well-known players with
 **approximate 2024-25 numbers typed in by hand**, so it works right away.
-To pull the real numbers for every player from NBA.com:
+To download the real numbers for every player in every season from NBA.com,
+run this from the `Spitballing` folder (with your `.venv` turned on):
 
 ```bash
-python data/fetch_stats.py                         # 2025-26 season
-python data/fetch_stats.py --seasons 2026-27       # or any season(s)
+python data/fetch_stats.py --all
 ```
 
-That saves `data/players.csv`, and the app uses it automatically from then on
-(the caption at the top tells you which data it's using). NBA.com sometimes
-blocks requests from cloud servers, so run this from your own computer.
+That's about 30 seasons with a short pause between each, so it takes a few
+minutes. If it stops partway (NBA.com sometimes times out), run the same
+command again: seasons it already saved in `data/seasons/` are skipped.
+
+Other options:
+
+```bash
+python data/fetch_stats.py                            # just the current season
+python data/fetch_stats.py --seasons 2015-16 2016-17  # specific seasons
+python data/fetch_stats.py --all --refresh            # re-download everything
+```
+
+The result is saved to `data/players.csv`, and the app uses it automatically
+the next time you start it (`streamlit run app.py`). At the top of the app,
+pick a single season, or **Career averages** to compare everyone across every
+season you downloaded (players need 150+ games to show up there).
+
+1996-97 is as far back as NBA.com's season stats go. NBA.com sometimes blocks
+requests from cloud servers, so run this on your own computer.
 
 ## How the matching works
 

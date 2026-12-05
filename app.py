@@ -5,21 +5,34 @@ Run with:  streamlit run app.py
 import streamlit as st
 
 from fanmatch import matching as m
-from fanmatch.traits import TRAITS, load_with_traits
+from fanmatch.traits import CAREER, TRAITS, load_players, pick_pool, season_choices
 
 st.set_page_config(page_title="Fan Match: Basketball", page_icon="🏀", layout="wide")
 
 
 @st.cache_data
-def get_data():
-    return load_with_traits()
+def get_raw():
+    return load_players()
 
 
-df, source = get_data()
+@st.cache_data
+def get_pool(choice):
+    raw, _ = get_raw()
+    return pick_pool(raw, choice)
+
+
+raw, source = get_raw()
+COLS = {"PLAYER_NAME": "Player", "TEAM_ABBREVIATION": "Team", "POSITION": "Pos", "SEASON": "Season(s)"}
 link = st.column_config.LinkColumn("Highlights", display_text="Watch ▶")
 
 st.title("🏀 Fan Match: Basketball")
-st.caption(f"Find NBA players you'll love watching. Data: {source}, {len(df)} players.")
+choice = st.selectbox(
+    "Which players should we match you with?", season_choices(raw),
+    help="Pick one season, or compare everyone's career averages across every season you downloaded.",
+)
+df = get_pool(choice)
+era = "career averages" if choice == CAREER else f"the {choice} season"
+st.caption(f"Matching against {len(df)} players from {era}. Data: {source}.")
 
 quiz_tab, similar_tab, starter_tab, about_tab = st.tabs(
     ["Take the quiz", "Players like...", "Not sure? Start here", "How it works"]
@@ -53,8 +66,8 @@ with quiz_tab:
 
     st.subheader("Your top 10 players to watch")
     st.dataframe(
-        results[["PLAYER_NAME", "TEAM_ABBREVIATION", "POSITION", "Match", "Why", "Highlights"]]
-        .rename(columns={"PLAYER_NAME": "Player", "TEAM_ABBREVIATION": "Team", "POSITION": "Pos"}),
+        results[["PLAYER_NAME", "TEAM_ABBREVIATION", "POSITION", "SEASON", "Match", "Why", "Highlights"]]
+        .rename(columns=COLS),
         column_config={"Highlights": link,
                        "Match": st.column_config.ProgressColumn("Match", min_value=0, max_value=100, format="%d")},
         hide_index=True, use_container_width=True,
@@ -71,8 +84,8 @@ with similar_tab:
     c1, c2 = st.columns([2, 1])
     with c1:
         st.dataframe(
-            sim[["PLAYER_NAME", "TEAM_ABBREVIATION", "POSITION", "Similarity", "Highlights"]]
-            .rename(columns={"PLAYER_NAME": "Player", "TEAM_ABBREVIATION": "Team", "POSITION": "Pos"}),
+            sim[["PLAYER_NAME", "TEAM_ABBREVIATION", "POSITION", "SEASON", "Similarity", "Highlights"]]
+            .rename(columns=COLS),
             column_config={"Highlights": link}, hide_index=True, use_container_width=True,
         )
     with c2:
@@ -100,5 +113,10 @@ with about_tab:
         "star or a hidden gem (20%), and whether their size fits yours (15%). Your "
         "hometown team gets a small bonus.\n\n"
         "**Players like...** compares the *shape* of players' games, so a role-player "
-        "version of a superstar can still show up as similar."
+        "version of a superstar can still show up as similar.\n\n"
+        "**Seasons vs. career:** traits are always compared against the players in the "
+        "pool you picked at the top. In career mode, players from different eras are "
+        "compared directly, so older players can look like weaker shooters simply "
+        "because teams took fewer threes back then. Career mode only includes players "
+        "with 150+ games."
     )
