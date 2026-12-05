@@ -1,0 +1,35 @@
+import streamlit as st
+
+from fanmatch.traits import TRAITS
+
+st.title("How it works")
+st.markdown(f"""
+Data: {st.session_state['source']}. Change which numbers are used with the **Data** button at the top.
+
+### Traits
+Every player gets a score from 0 to 100 on each trait. A score of 90 means they're better
+at it than 90% of players in the pool you picked. Colors run from blue (low) to orange (high).
+
+""" + "\n".join(f"- **{t}**: {d}" for t, d in TRAITS.items()) + """
+
+### The quiz
+Your answers decide how much each trait matters to you. Your match score mixes how well a
+player's game fits those traits (65%), whether they're a star or a hidden gem (20%), and
+whether their size fits yours (15%). Your hometown team gets a small bonus.
+
+### Archetypes
+Each archetype is a recipe of stats per 36 minutes, compared only against players at the
+same position (guards, wings/forwards, bigs). A player's archetype tag is the role where they
+stand out most compared with other players at their position. Ones marked as a rough guess (transition, switchability) aren't really visible in
+box-score stats. All the recipes are in `fanmatch/archetypes.py`.
+
+### Similar players
+Compares the *shape* of players' games, so a role-player version of a superstar can still
+show up as similar.
+
+### 3-year average, single season or career
+The 3-year average combines each player's last 3 seasons, weighted by games played, and needs
+82+ games in total. In career mode, players from different eras are compared directly, so older
+players can look like weaker shooters simply because teams took fewer threes back then. Career
+mode only includes players with 150+ games.
+""")

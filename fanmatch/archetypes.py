@@ -149,7 +149,7 @@ def _features(g: pd.DataFrame) -> pd.DataFrame:
 
 def score_archetypes(df: pd.DataFrame) -> pd.DataFrame:
     """Add GROUP, one score column per archetype (blank if not in the player's
-    group), plus Archetype (best fit) to the player table."""
+    group), plus Archetype (the role they stand out in most) to the player table."""
     df = df.copy()
     df["GROUP"] = df["POSITION"].map(group_of)
     scores = []
@@ -162,7 +162,11 @@ def score_archetypes(df: pd.DataFrame) -> pd.DataFrame:
         for name, a in archetypes.items():
             w = pd.Series(a["recipe"])
             s[name] = (f[w.index] * w).sum(axis=1) / w.sum()
-        s["Archetype"] = s.idxmax(axis=1)
+        # Tag = the archetype where they stand out most compared with other
+        # players at their position (so a guard with decent blocks isn't
+        # tagged "Rim protector" just because every guard scores low there).
+        z = (s - s.mean()) / s.std().replace(0, 1)
+        s["Archetype"] = z.idxmax(axis=1)
         scores.append(s)
     return df.join(pd.concat(scores)) if scores else df
 

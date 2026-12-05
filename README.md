@@ -7,17 +7,30 @@ This first version is **basketball only**. Soccer and the NFL come next.
 
 ## What it does
 
-- **Take the quiz**: 6 questions (hometown team, what excites you, how you
-  play, your height, offense vs. defense, superstars vs. hidden gems). You get
-  your top 10 player matches, why each one matched, and a YouTube highlights link.
-- **Browse by archetype**: pick guards, wings/forwards or bigs, then a role
-  (primary ball handler, stretch big, rim protector...) and see who fits it
-  best. The quiz and "Players like..." results also show each player's
-  best-fit archetype. Tweak the definitions in `fanmatch/archetypes.py`.
-- **Players like...**: pick a favorite player and see the 10 most similar
-  players, based on the shape of their game.
-- **Not sure? Start here**: the best player at each part of the game, so you
-  can watch a few and see what grabs you.
+A dark, stats-site style app with a page for each tool (use the nav bar at the top):
+
+- **Home**: what the site does, links to every tool, and the top scorers.
+- **Quiz**: 6 questions (hometown team, what excites you, how you play, your
+  height, offense vs. defense, superstars vs. hidden gems). Get your top 10
+  matches and why each one matched.
+- **Archetypes**: pick guards, wings/forwards or bigs, then a role (primary
+  ball handler, stretch big, rim protector...) and see who fits it best.
+- **Similar players**: pick a favorite and find players whose game looks like theirs.
+- **Players**: a profile for every player with percentile trait bars,
+  archetype fits, similar players and a highlights link.
+- **Start here**: the best player at each part of the game, for brand-new fans.
+- **How it works**: what all the numbers mean.
+
+Click any row in any table to open that player's profile. The **Data** button
+at the top right switches between 3-year averages, a single season, and career.
+
+### Where things live
+
+- `app.py`: the shared parts (theme, nav bar, data picker), then runs the page you're on.
+- `views/`: one file per page.
+- `fanmatch/ui.py`: colors, cards, percentile bars and the player table.
+- `fanmatch/traits.py`, `fanmatch/matching.py`, `fanmatch/archetypes.py`: the stats logic.
+- `.streamlit/config.toml`: the dark theme colors.
 
 ## Run it on your computer
 

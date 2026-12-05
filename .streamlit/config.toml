@@ -1,0 +1,11 @@
+# Dark theme (colors in the spirit of stats sites like databallr).
+[theme]
+base = "dark"
+primaryColor = "#f26b38"
+backgroundColor = "#11151c"
+secondaryBackgroundColor = "#1b212c"
+textColor = "#e6e9ef"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
