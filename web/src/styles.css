@@ -210,3 +210,7 @@ input[type="range"] { width: 100%; accent-color: var(--deep); }
   .fm-extra { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+
+.fm-input { width: 100%; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--rule); background: #fff; font-size: 14.5px; font-weight: 500; }
+.fm-optional { font-weight: 500; color: var(--muted); font-size: 12px; margin-left: 4px; }
+.fm-hint { font-size: 13px; font-weight: 500; color: var(--olive); }

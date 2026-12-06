@@ -5,7 +5,7 @@ import { get } from "./api"
 
 export type Meta = {
   source: string; views: string[]; seasons: string[]; view: string; season: string | null
-  era: string; players: string[]; teams: string[]; traits: Record<string, string>; count: number
+  era: string; players: string[]; teams: string[]; cities: string[]; traits: Record<string, string>; count: number
   quiz: { excites: string[]; your_game: string[]; size: string[] }
   archetypes: Record<string, Record<string, { desc: string; approx: boolean; measures: string[] }>>
 }

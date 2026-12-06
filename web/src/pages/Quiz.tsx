@@ -3,7 +3,10 @@ import { post, type Bar, type Player } from "../api"
 import { useData } from "../data"
 import { Bars, Card, Chip, Loading, Panel, Pills, PlayerRows } from "../components/ui"
 
-type Result = { era: string; results: Player[]; likes: { trait: string; value: number }[] }
+type Result = {
+  era: string; results: Player[]; likes: { trait: string; value: number }[]
+  hometown: { teams: string[]; message: string }
+}
 
 export default function Quiz() {
   const { meta, view, season } = useData()
@@ -25,7 +28,7 @@ export default function Quiz() {
     if (!yourGame) return
     const t = setTimeout(() => {
       post<Result>("quiz", { view, season, hometown, excites, your_game: yourGame, size, offense, stars }).then(setRes)
-    }, 150)
+    }, 250)
     return () => clearTimeout(t)
   }, [view, season, hometown, excites, yourGame, size, offense, stars])
 
@@ -40,11 +43,11 @@ export default function Quiz() {
       </Panel>
       <div className="fm-split">
         <Card title="Your answers" className="fm-form">
-          <label>1. Hometown team
-            <select value={hometown} onChange={(e) => setHometown(e.target.value)}>
-              <option value="">No team</option>
-              {meta.teams.map((t) => <option key={t}>{t}</option>)}
-            </select>
+          <label><span>1. Where are you from? <small className="fm-optional">optional</small></span>
+            <input className="fm-input" list="fm-cities" value={hometown} placeholder="City, state (e.g. Austin, TX)"
+              onChange={(e) => setHometown(e.target.value)} />
+            <datalist id="fm-cities">{meta.cities.map((c) => <option key={c} value={c} />)}</datalist>
+            {res?.hometown.message && <span className="fm-hint">{res.hometown.message}</span>}
           </label>
           <div className="fm-q">2. What gets you out of your seat?
             <div className="fm-pills fm-pills-sm fm-wrap">
