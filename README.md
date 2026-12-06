@@ -1,4 +1,4 @@
-# Spitballing: Fan Match 🏀
+# BallKnower 🏀
 
 Become a fan of any sport on demand. Tell it what you like (or how you play),
 and it tells you which players to watch, with a highlight link for each.
@@ -29,9 +29,9 @@ bar switches between 3-year averages, a single season, and career.
 
 ### How it's built
 
-- `fanmatch/`: the Python stats logic (traits, quiz matching, archetypes, similarity).
+- `ballknower/`: the Python stats logic (traits, quiz matching, archetypes, similarity).
 - `api.py`: a small Python web server (FastAPI) that answers the website's
-  questions using `fanmatch/`, and also serves the built website.
+  questions using `ballknower/`, and also serves the built website.
 - `web/`: the website itself (React + TypeScript). Pages are in `web/src/pages/`,
   shared pieces in `web/src/components/`, all the styling in `web/src/styles.css`,
   and the colors in `web/src/theme.ts`.
@@ -119,18 +119,18 @@ requests from cloud servers, so run this on your own computer.
 
 ## How the matching works
 
-1. **Traits** (`fanmatch/traits.py`): raw stats become 10 traits scored 0-100
+1. **Traits** (`ballknower/traits.py`): raw stats become 10 traits scored 0-100
    as percentiles: Scoring, Three-point shooting, Efficiency, Getting to the
    rim, Playmaking, Ball security, Rebounding, Hustle, Rim protection,
    Perimeter defense. A 90 means "better than 90% of players here".
-2. **Quiz** (`fanmatch/matching.py`): each answer adds weight to some traits.
+2. **Quiz** (`ballknower/matching.py`): each answer adds weight to some traits.
    A player's match score is 65% how well their traits fit your weights, 20%
    star power vs. hidden gem, 15% size fit, plus a small hometown bonus.
 3. **Similar players**: cosine similarity on the trait profiles, so it finds
    players who play *like* your favorite, not just players who are as good.
 
 Want different results? The easiest knobs are the dictionaries at the top of
-`fanmatch/matching.py` (`EXCITES_YOU`, `YOUR_GAME`, `YOUR_SIZE`).
+`ballknower/matching.py` (`EXCITES_YOU`, `YOUR_GAME`, `YOUR_SIZE`).
 
 ## Run the tests
 

@@ -77,7 +77,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         </div>
       </div>
       <header className="fm-dock">
-        <NavLink to="/" className="fm-logo"><span className="fm-ball" />fan<b>match</b></NavLink>
+        <NavLink to="/" className="fm-logo"><span className="fm-ball" />ball<b>knower</b></NavLink>
         <Tabs />
         <DataMenu />
       </header>

@@ -19,7 +19,7 @@ export default function About() {
         <Card tone="olive" title="Efficiency">
           <p>Efficiency rewards scoring efficiently on real volume: points added over an average shooter taking the
             same shots, blended with shot volume, so a backup big on five dunks a game doesn't outrank a star.
-            Tune it with VOLUME_WEIGHT in fanmatch/traits.py.</p>
+            Tune it with VOLUME_WEIGHT in ballknower/traits.py.</p>
         </Card>
         <Card title="The quiz">
           <p>Your answers decide how much each trait matters to you. Your match score mixes playstyle fit (65%),
@@ -28,12 +28,12 @@ export default function About() {
         <Card tone="deep" title="Archetypes">
           <p>Each archetype is a recipe of stats per 36 minutes, compared only with players at the same position.
             A player's tag is the role they stand out in most. Transition and switchability are rough guesses
-            from box-score stats. Recipes live in fanmatch/archetypes.py.</p>
+            from box-score stats. Recipes live in ballknower/archetypes.py.</p>
         </Card>
         <Card tone="olive" title="Similar players">
           <p>Compares a player with every player-season since 1996-97, using percentiles within each season so
             eras are fair. The score is 100 minus twice the average gap in percentile points: 90+ near twins,
-            80+ clearly similar. Weights live in fanmatch/similarity.py.</p>
+            80+ clearly similar. Weights live in ballknower/similarity.py.</p>
         </Card>
         <Card title="3-year, season or career">
           <p>The 3-year average combines each player's last 3 seasons, weighted by games played (82+ games).

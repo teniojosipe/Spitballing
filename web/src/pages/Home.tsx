@@ -30,7 +30,7 @@ export default function Home() {
   return (
     <>
       <section className="fm-panel fm-hero-panel">
-        <div className="fm-credit">Fan Match <b>basketball</b></div>
+        <div className="fm-credit">BallKnower <b>basketball</b></div>
         <div className="fm-hello">
           <h1 className="fm-h1">Hello, <b>hooper!</b></h1>
           <Clock />

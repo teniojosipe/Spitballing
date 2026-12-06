@@ -1,7 +1,7 @@
-from fanmatch import matching as m
+from ballknower import matching as m
 import pandas as pd
 
-from fanmatch.traits import (CAREER, ONE_SEASON, THREE_YEAR, TRAITS, load_players,
+from ballknower.traits import (CAREER, ONE_SEASON, THREE_YEAR, TRAITS, load_players,
                              multi_season_averages, pick_pool, season_choices)
 
 raw, _ = load_players()
@@ -27,14 +27,14 @@ def test_shooter_quiz_prefers_shooters():
 
 
 def test_players_like_excludes_self_and_finds_bigs():
-    from fanmatch.similarity import players_like, season_profiles
+    from ballknower.similarity import players_like, season_profiles
     out = players_like(season_profiles(raw), "Rudy Gobert")
     assert "Rudy Gobert" not in out["PLAYER_NAME"].values
     assert (out.head(5)["POSITION"] == "C").sum() >= 3
 
 
 def test_players_like_searches_history_one_row_per_player():
-    from fanmatch.similarity import players_like, season_profiles
+    from ballknower.similarity import players_like, season_profiles
     hist = _fake_history()
     out = players_like(season_profiles(hist), "Rudy Gobert", seasons=["2024-25"])
     assert out["PLAYER_NAME"].is_unique
@@ -44,7 +44,7 @@ def test_players_like_searches_history_one_row_per_player():
 
 
 def test_identical_profile_scores_100_and_strangers_score_low():
-    from fanmatch.similarity import players_like, season_profiles
+    from ballknower.similarity import players_like, season_profiles
     hist = _fake_history()  # same stats copied into 5 seasons
     out = players_like(season_profiles(hist), "Stephen Curry", top_n=80)
     assert out["Similarity"].max() < 100  # no one else is an exact copy
@@ -101,7 +101,7 @@ def test_three_year_drops_players_not_in_end_season():
 
 
 def test_every_player_gets_an_archetype_from_their_group():
-    from fanmatch import archetypes as arch
+    from ballknower import archetypes as arch
     scored = arch.score_archetypes(df)
     assert scored["Archetype"].notna().all()
     # Multi-season views must work too
@@ -112,14 +112,14 @@ def test_every_player_gets_an_archetype_from_their_group():
 
 
 def test_archetype_recipes_use_known_features():
-    from fanmatch import archetypes as arch
+    from ballknower import archetypes as arch
     for group in arch.ARCHETYPES.values():
         for a in group.values():
             assert set(a["recipe"]) <= set(arch.FEATURES)
 
 
 def test_rim_protector_bigs_block_shots():
-    from fanmatch import archetypes as arch
+    from ballknower import archetypes as arch
     scored = arch.score_archetypes(df)
     top = arch.top_for_archetype(scored, "Bigs", "Rim protector", 3)
     bigs = scored[scored["GROUP"] == "Bigs"]

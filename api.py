@@ -1,4 +1,4 @@
-"""The Fan Match API: serves the stats to the React site in web/.
+"""The BallKnower API: serves the stats to the React site in web/.
 
 Run with:   uvicorn api:app --reload
 Then open:  http://localhost:8000  (after building the site with `npm run build` in web/)
@@ -15,13 +15,13 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from fanmatch import archetypes as arch
-from fanmatch import matching as m
-from fanmatch.similarity import SIM_FEATURES, players_like, season_profiles, target_profile
-from fanmatch.traits import (CAREER, ONE_SEASON, TRAITS, VIEWS, last_n_seasons, load_players,
+from ballknower import archetypes as arch
+from ballknower import matching as m
+from ballknower.similarity import SIM_FEATURES, players_like, season_profiles, target_profile
+from ballknower.traits import (CAREER, ONE_SEASON, TRAITS, VIEWS, last_n_seasons, load_players,
                              pick_pool, season_choices)
 
-app = FastAPI(title="Fan Match")
+app = FastAPI(title="BallKnower")
 WEB = Path(__file__).parent / "web" / "dist"
 
 
