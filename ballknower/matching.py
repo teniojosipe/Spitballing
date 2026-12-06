@@ -78,8 +78,9 @@ def match_players(df, weights, size="Doesn't matter to me", hometown=None,
     size_fit = df["POSITION"].map(YOUR_SIZE[size]).fillna(0.5).to_numpy()
 
     score = 0.65 * style_fit + 0.2 * star_fit + 0.15 * size_fit
-    if hometown:
-        score = score + np.where(df["TEAM_ABBREVIATION"] == hometown, 0.08, 0)
+    if hometown:  # a team abbreviation or a list of them (your local team(s))
+        teams = [hometown] if isinstance(hometown, str) else list(hometown)
+        score = score + np.where(df["TEAM_ABBREVIATION"].isin(teams), 0.08, 0)
 
     out = df.assign(Match=(score * 100).round(0))
     out = out.sort_values("Match", ascending=False).head(top_n).copy()

@@ -17,6 +17,7 @@ from pydantic import BaseModel
 
 from ballknower import archetypes as arch
 from ballknower import matching as m
+from ballknower.hometown import CITIES, describe
 from ballknower.similarity import SIM_FEATURES, players_like, season_profiles, target_profile
 from ballknower.traits import (CAREER, ONE_SEASON, TRAITS, VIEWS, last_n_seasons, load_players,
                              pick_pool, season_choices)
@@ -82,6 +83,7 @@ def meta(view: str | None = None, season: str | None = None):
         "view": view, "season": season, "era": era,
         "players": sorted(df["PLAYER_NAME"]),
         "teams": sorted(df["TEAM_ABBREVIATION"].unique()),
+        "cities": sorted(c.title() for c in CITIES if len(c) > 3),
         "traits": TRAITS,
         "quiz": {"excites": list(m.EXCITES_YOU), "your_game": list(m.YOUR_GAME),
                  "size": list(m.YOUR_SIZE)},
@@ -125,14 +127,15 @@ class Quiz(BaseModel):
 def quiz(q: Quiz):
     view, season, _, era = resolve(q.view, q.season)
     df = pool(view, season)
+    home = describe(q.hometown)  # "Austin, TX" -> nearest team(s)
     excites = [e for e in q.excites if e in m.EXCITES_YOU]
     weights = m.build_weights(excites, q.your_game if q.your_game in m.YOUR_GAME else "I don't really play",
                               q.offense)
     res = m.match_players(df, weights, size=q.size if q.size in m.YOUR_SIZE else "Doesn't matter to me",
-                          hometown=q.hometown or None, star_power=q.stars)
+                          hometown=home["teams"], star_power=q.stars)
     top = sorted(weights.items(), key=lambda kv: kv[1], reverse=True)[:5]
     biggest = top[0][1]
-    return {"era": era,
+    return {"era": era, "hometown": home,
             "results": records(res, ["PLAYER_NAME", "TEAM_ABBREVIATION", "Archetype", "Match", "Why"]),
             "likes": [{"trait": t, "value": round(v / biggest * 100)} for t, v in top]}
 

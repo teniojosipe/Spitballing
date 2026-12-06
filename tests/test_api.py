@@ -26,3 +26,18 @@ def test_archetype_similar_player_starter():
     assert p["archetype"] and len(p["traits"]) == 10
     assert client.get("/api/player", params={"name": "Nobody"}).status_code == 404
     assert len(client.get("/api/starter").json()["results"]) == 10
+
+
+def test_hometown_maps_to_local_team():
+    r = client.post("/api/quiz", json={"hometown": "Austin, TX"}).json()
+    assert r["hometown"]["teams"] == ["SAS"]
+    assert "San Antonio Spurs" in r["hometown"]["message"]
+    assert client.post("/api/quiz", json={"hometown": "London"}).json()["hometown"]["teams"] == []
+    assert client.post("/api/quiz", json={}).json()["hometown"]["message"] == ""
+
+
+def test_hometown_boost_moves_local_players_up():
+    base = client.post("/api/quiz", json={}).json()["results"]
+    local = client.post("/api/quiz", json={"hometown": "Oklahoma City"}).json()["results"]
+    count = lambda rows: sum(r["team"] == "OKC" for r in rows)
+    assert count(local) >= count(base)
